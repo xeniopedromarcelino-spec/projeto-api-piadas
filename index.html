@@ -40,17 +40,33 @@
             background-color: #0f3460;
             border-radius: 10px;
             padding: 25px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             min-height: 100px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 10px;
         }
 
         .piada-box p {
             color: #ffffff;
             font-size: 18px;
             line-height: 1.6;
+        }
+
+        .categoria {
+            color: #e94560;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .botoes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         button {
@@ -67,6 +83,21 @@
         button:hover {
             background-color: #c73652;
         }
+
+        select {
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #0f3460;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        select option {
+            background-color: #0f3460;
+        }
     </style>
 </head>
 <body>
@@ -75,24 +106,73 @@
 
         <div class="piada-box">
             <p id="piada">Carrega no botão para ver uma piada!</p>
+            <span class="categoria" id="categoria"></span>
         </div>
 
-        <button onclick="buscarPiada()">
-            Nova Piada 🎲
-        </button>
+        <div class="botoes">
+            <button onclick="buscarPiada()">
+                Piada Aleatória 🎲
+            </button>
+
+            <select id="selectCategoria">
+                <option value="">-- Escolhe uma categoria --</option>
+                <option value="animal">🐾 Animais</option>
+                <option value="sport">⚽ Desporto</option>
+                <option value="science">🔬 Ciência</option>
+                <option value="food">🍕 Comida</option>
+                <option value="music">🎵 Música</option>
+            </select>
+
+            <button onclick="buscarPiadaCategoria()">
+                Piada por Categoria 🎯
+            </button>
+        </div>
     </div>
 
     <script>
         async function buscarPiada() {
             const elemento = document.getElementById('piada');
+            const categoria = document.getElementById('categoria');
             elemento.textContent = "A carregar...";
+            categoria.textContent = "";
 
             try {
                 const resposta = await fetch('https://api.chucknorris.io/jokes/random');
                 const dados = await resposta.json();
                 elemento.textContent = dados.value;
+
+                if (dados.categories && dados.categories.length > 0) {
+                    categoria.textContent = "Categoria: " + dados.categories[0];
+                } else {
+                    categoria.textContent = "Categoria: geral";
+                }
             } catch (erro) {
-                elemento.textContent = "Erro ao buscar piada. Verifica a tua ligação!";
+                elemento.textContent = "Erro ao buscar piada!";
+            }
+        }
+
+        async function buscarPiadaCategoria() {
+            const elemento = document.getElementById('piada');
+            const categoriaElemento = document.getElementById('categoria');
+            const selectCategoria = document.getElementById('selectCategoria');
+            const categoriaEscolhida = selectCategoria.value;
+
+            if (!categoriaEscolhida) {
+                elemento.textContent = "Por favor escolhe uma categoria!";
+                return;
+            }
+
+            elemento.textContent = "A carregar...";
+
+            try {
+                const resposta = await fetch(
+                    'https://api.chucknorris.io/jokes/random?category=' + categoriaEscolhida
+                );
+                const dados = await resposta.json();
+                elemento.textContent = dados.value;
+                categoriaElemento.textContent = "Categoria: " + categoriaEscolhida;
+            } catch (erro) {
+                elemento.textContent = "Erro ao buscar piada!";
             }
         }
     </script>
